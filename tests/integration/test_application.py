@@ -179,7 +179,7 @@ def test_registering_new_commands(
 
 @pytest.mark.slow
 @pytest.mark.usefixtures("pretend_jammy")
-@pytest.mark.parametrize("project", (d.name for d in VALID_PROJECTS_DIR.iterdir()))
+@pytest.mark.parametrize("project", tuple(d.name for d in VALID_PROJECTS_DIR.iterdir()))
 def test_project_managed(capsys, monkeypatch, tmp_path, project, create_app):
     monkeypatch.setenv("CRAFT_MANAGED_MODE", "1")
     monkeypatch.setattr("sys.argv", ["testcraft", "pack"])
@@ -209,7 +209,7 @@ def test_project_managed(capsys, monkeypatch, tmp_path, project, create_app):
 
 @pytest.mark.slow
 @pytest.mark.usefixtures("pretend_jammy")
-@pytest.mark.parametrize("project", (d.name for d in VALID_PROJECTS_DIR.iterdir()))
+@pytest.mark.parametrize("project", tuple(d.name for d in VALID_PROJECTS_DIR.iterdir()))
 def test_project_destructive(
     capsys,
     monkeypatch,
@@ -334,6 +334,7 @@ def test_invalid_command_argument(monkeypatch, capsys, app):
     assert stderr == expected_stderr
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "arguments",
     [
@@ -374,6 +375,8 @@ def test_global_environment(
     assert variables["project_name"] == "environment-project"
     assert variables["project_dir"] == str(tmp_path)
     assert variables["project_version"] == "1.0"
+    assert variables["runtime_project_name"] == "environment-project"
+    assert variables["runtime_project_version"] == "1.0"
     assert variables["arch_build_for"] == "s390x"
     assert variables["arch_triplet_build_for"] == "s390x-linux-gnu"
     assert variables["arch_build_on"] == util.get_host_architecture()
